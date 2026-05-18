@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agentic Learning Tracker</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { background: #fafaf9; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  margin: 0 auto;
+  padding: 24px;
+  color: #1c1917;
+  line-height: 1.55;
+  max-width: 880px;
+}
+header { border-bottom: 1px solid #e7e5e4; padding-bottom: 16px; margin-bottom: 20px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px 0; letter-spacing: -0.01em; }
+.subhead { color: #57534e; font-size: 13px; margin: 0; }
+.progress-wrap { margin-top: 14px; }
+.progress-bar { height: 6px; background: #e7e5e4; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: #0f766e; transition: width 0.4s ease; }
+.progress-label { font-size: 12px; color: #57534e; margin-top: 6px; display: flex; justify-content: space-between; }
+.streak-chip { background: #f0fdfa; color: #0f766e; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+
+.day-nav { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
+.nav-btn {
+  font: inherit; font-size: 13px; padding: 6px 12px;
+  border: 1px solid #d6d3d1; background: white; border-radius: 6px;
+  cursor: pointer; color: #1c1917;
+}
+.nav-btn:hover { background: #f5f5f4; }
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.day-nav .spacer { flex: 1; }
+.day-nav .day-count { font-size: 12px; color: #78716c; }
+
+.day-card { border: 1px solid #e7e5e4; border-radius: 10px; background: white; padding: 22px; margin-bottom: 16px; }
+.day-title { font-size: 18px; font-weight: 600; margin: 0 0 4px 0; }
+.day-theme { color: #57534e; font-size: 14px; font-style: italic; margin: 0 0 18px 0; }
+
+.section { border-top: 1px solid #e7e5e4; padding: 16px 0; }
+.section:first-of-type { border-top: none; padding-top: 0; }
+.section-head { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.section-checkbox { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; accent-color: #0f766e; }
+.section-title { font-size: 15px; font-weight: 600; flex: 1; }
+.section-time { color: #78716c; font-size: 12px; }
+.section-toggle { color: #a8a29e; font-size: 14px; transition: transform 0.2s; }
+.section.open .section-toggle { transform: rotate(180deg); }
+
+.section-body { margin-top: 14px; margin-left: 28px; font-size: 14px; color: #292524; display: none; }
+.section.open .section-body { display: block; }
+.section.done .section-title { text-decoration: line-through; color: #78716c; }
+
+.section-body p { margin: 0 0 10px 0; }
+.section-body a { color: #0f766e; text-decoration: none; }
+.section-body a:hover { text-decoration: underline; }
+
+.subtask { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; }
+.subtask input { margin-top: 3px; flex-shrink: 0; accent-color: #0f766e; }
+.subtask label { font-size: 14px; cursor: pointer; flex: 1; }
+.subtask.done label { text-decoration: line-through; color: #a8a29e; }
+
+pre { background: #1c1917; color: #fafaf9; padding: 16px; padding-right: 70px; border-radius: 6px; overflow-x: auto; font-size: 12px; position: relative; margin: 12px 0; }
+code { font-family: 'SF Mono', Menlo, Consolas, monospace; white-space: pre; }
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  background: #292524; color: #d6d3d1; border: 1px solid #44403c;
+  padding: 4px 10px; font-size: 11px; border-radius: 4px;
+  cursor: pointer; font-family: inherit;
+}
+.copy-btn:hover { background: #44403c; color: white; }
+.copy-btn.copied { background: #0f766e; color: white; border-color: #0f766e; }
+
+blockquote { border-left: 3px solid #0f766e; padding: 8px 14px; background: #f0fdfa; margin: 12px 0; color: #134e4a; border-radius: 0 4px 4px 0; }
+blockquote em, blockquote i { color: #134e4a; }
+
+.notes { margin-top: 12px; width: 100%; min-height: 100px; border: 1px solid #d6d3d1; border-radius: 6px; padding: 10px; font: inherit; font-size: 13px; resize: vertical; color: #1c1917; background: white; }
+.notes:focus { outline: 2px solid #0f766e; outline-offset: -1px; border-color: #0f766e; }
+
+.complete-btn { background: #0f766e; color: white; border: none; padding: 10px 18px; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 18px; }
+.complete-btn:hover { background: #115e59; }
+.complete-btn:disabled { background: #d6d3d1; color: #78716c; cursor: not-allowed; }
+.complete-btn.done { background: #134e4a; }
+
+.week-overview { margin-top: 28px; }
+.week-title { font-size: 14px; font-weight: 600; margin: 0 0 10px 0; color: #44403c; text-transform: uppercase; letter-spacing: 0.04em; }
+.week-table { width: 100%; border-collapse: collapse; font-size: 13px; background: white; border: 1px solid #e7e5e4; border-radius: 8px; overflow: hidden; }
+.week-table th, .week-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e7e5e4; }
+.week-table tr:last-child td { border-bottom: none; }
+.week-table th { font-weight: 500; color: #78716c; font-size: 12px; background: #fafaf9; }
+.week-table tbody tr { cursor: pointer; }
+.week-table tbody tr:hover { background: #f5f5f4; }
+.week-table tbody tr.current { background: #fef3c7; }
+.week-table tbody tr.current:hover { background: #fde68a; }
+.week-table .status { width: 30px; text-align: center; font-size: 14px; }
+.status-done { color: #0f766e; font-weight: 700; }
+.status-current { color: #c2410c; font-weight: 700; }
+.status-pending { color: #d6d3d1; }
+
+footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid #e7e5e4; font-size: 12px; color: #a8a29e; text-align: center; }
+footer .reset { color: #a8a29e; cursor: pointer; text-decoration: underline; }
+footer .reset:hover { color: #57534e; }
+
+.confidence-tag { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 3px; background: #fef3c7; color: #92400e; margin-left: 4px; font-weight: 600; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.05em; }
+.confidence-tag.verified { background: #d1fae5; color: #065f46; }
+.kbd { font-family: 'SF Mono', Menlo, monospace; font-size: 12px; background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 3px; padding: 1px 5px; color: #1c1917; }
+
+.coach-note { font-size: 13px; background: #fef3c7; border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 12px 0; color: #78350f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentic Learning Tracker</h1>
+  <p class="subhead">Daily 1-hour routine. Paper → Code → Build → Synthesis. Hold the line.</p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label">
+      <span id="progress-text">0 of 90 days complete</span>
+      <span class="streak-chip" id="streak-text">0 day streak</span>
+    </div>
+  </div>
+</header>
+
+<div class="day-nav">
+  <button class="nav-btn" id="prev-day">&larr; Previous</button>
+  <button class="nav-btn" id="today-btn">Today</button>
+  <button class="nav-btn" id="next-day">Next &rarr;</button>
+  <span class="spacer"></span>
+  <span class="day-count" id="day-count"></span>
+</div>
+
+<div class="day-card" id="day-card"></div>
+
+<div class="week-overview">
+  <h3 class="week-title">Week 1 &mdash; The ReAct loop</h3>
+  <table class="week-table">
+    <thead><tr><th class="status"></th><th>Day</th><th>Theme</th><th>Paper</th></tr></thead>
+    <tbody id="week-rows"></tbody>
+  </table>
+</div>
+
+<footer>
+  Built for Robin &middot; Free resources only &middot; Push to GitHub daily<br>
+  <span class="reset" id="reset-link">Reset all progress</span>
+</footer>
+
+<script>
+// ============ DAY CONTENT ============
+const DAYS = [
+  {
+    n: 1, date: '2026-05-14', theme: 'The Reason-Act loop. Every agent is one.',
+    paperTitle: 'ReAct (Yao et al. 2022)',
+    sections: [
+      {
+        key: 'paper', title: 'Paper of the Day', time: '10–15 min skim',
+        body: `<p><strong>ReAct: Synergizing Reasoning and Acting in Language Models</strong>
+          <span class="confidence-tag verified">verified citation</span><br>
+          Yao, Zhao, Yu, Du, Shafran, Narasimhan, Cao &middot; Princeton + Google Brain &middot; ICLR 2023<br>
+          <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">arxiv.org/abs/2210.03629</a></p>
+          <p><strong>Why Day 1:</strong> the canonical formulation of the agent loop. Every modern agent &mdash; tool-using Claude, Devin, Cursor agent mode, your future builds &mdash; is a variant of this pattern. Reading any other paper first is starting in the middle of the story.</p>
+          <p><strong>Focus areas:</strong></p>
+          <div class="subtask" data-key="p1"><input type="checkbox" id="p1"><label for="p1">Pages 1&ndash;2: HotpotQA motivating example. Watch the Thought &rarr; Action &rarr; Observation pattern.</label></div>
+          <div class="subtask" data-key="p2"><input type="checkbox" id="p2"><label for="p2">Section 2: formal definition of action space + prompt format. This is the algorithm.</label></div>
+          <div class="subtask" data-key="p3"><input type="checkbox" id="p3"><label for="p3">Section 4.1: where CoT-only fails vs. acting-only vs. ReAct. The interleaving is the point.</label></div>
+          <div class="subtask" data-key="p4"><input type="checkbox" id="p4"><label for="p4">Skip on first pass: ALFWorld, WebShop, RL fine-tuning ablations.</label></div>
+          <blockquote>What is the smallest possible ReAct prompt, and which piece &mdash; if removed &mdash; most degrades the agent?</blockquote>`
+      },
+      {
+        key: 'basketball', title: 'Learn to Code with Basketball', time: '15–20 min',
+        body: `<div class="coach-note"><strong>Coach disclosure:</strong> I am not certain of the exact module numbering for your &ldquo;Learn to Code with Basketball&rdquo; curriculum. <span class="confidence-tag">low confidence</span> Do whatever <strong>Lesson 1 / Module 1</strong> says. Tomorrow morning, send me the exact lesson title and I&rsquo;ll calibrate Day 2.</div>
+          <p>Expected scope for any beginner Lesson 1:</p>
+          <div class="subtask" data-key="b1"><input type="checkbox" id="b1"><label for="b1">Python 3.11+ installed. Confirm with <span class="kbd">python --version</span>.</label></div>
+          <div class="subtask" data-key="b2"><input type="checkbox" id="b2"><label for="b2">VS Code installed with the Python extension.</label></div>
+          <div class="subtask" data-key="b3"><input type="checkbox" id="b3"><label for="b3">Create <span class="kbd">basketball/day_01.py</span> in your <span class="kbd">agentic-learning</span> repo.</label></div>
+          <div class="subtask" data-key="b4"><input type="checkbox" id="b4"><label for="b4">Complete Lesson 1&rsquo;s exercise (or stretch: dict + f-string player snippet below).</label></div>
+          <pre><button class="copy-btn">Copy</button><code># basketball/day_01.py
+player = {"name": "Nikola Jokic", "ppg": 29.6, "rpg": 12.7, "apg": 10.2}
+print(f"{player['name']} averaged a triple-double: "
+      f"{player['ppg']} pts / {player['rpg']} reb / {player['apg']} ast")</code></pre>`
+      },
+      {
+        key: 'build', title: 'Agent Build Session', time: '20–25 min',
+        body: `<p><strong>Project:</strong> <span class="kbd">day_01_react_minimal</span> &mdash; ReAct agent from scratch, ~50 lines, no framework, one tool (calculator).</p>
+          <p><strong>Thematic link to today&rsquo;s paper:</strong> you will implement the loop from Section 2 by hand. By the end you will have built what every LangChain agent abstracts away.</p>
+          <div class="subtask" data-key="s1"><input type="checkbox" id="s1"><label for="s1">Setup checklist complete: Python, git repo on GitHub, free Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</label></div>
+          <div class="subtask" data-key="s2"><input type="checkbox" id="s2"><label for="s2">Install deps: <span class="kbd">uv add google-genai python-dotenv</span> (or <span class="kbd">pip install</span>).</label></div>
+          <div class="subtask" data-key="s3"><input type="checkbox" id="s3"><label for="s3">Create <span class="kbd">.env</span> with <span class="kbd">GEMINI_API_KEY=...</span> &mdash; add <span class="kbd">.env</span> to <span class="kbd">.gitignore</span>.</label></div>
+          <div class="subtask" data-key="s4"><input type="checkbox" id="s4"><label for="s4">Write the agent (code below) to <span class="kbd">builds/day_01_react_minimal/agent.py</span>.</label></div>
+          <div class="subtask" data-key="s5"><input type="checkbox" id="s5"><label for="s5">Run it. Watch the Thought / Action / Observation transcript stream.</label></div>
+          <div class="subtask" data-key="s6"><input type="checkbox" id="s6"><label for="s6"><strong>Vibe-coding check:</strong> narrate every line out loud, no peeking. If you can&rsquo;t, re-read until you can.</label></div>
+          <div class="subtask" data-key="s7"><input type="checkbox" id="s7"><label for="s7">Commit and push: <span class="kbd">git commit -m "Day 1: minimal ReAct agent"</span>.</label></div>
+          <pre><button class="copy-btn">Copy</button><code>"""Minimal ReAct agent. Single tool: calculator. No framework."""
+import os, re
+from google import genai
+from dotenv import load_dotenv
+
+load_dotenv()
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+SYSTEM = """You are a ReAct agent. You solve problems by alternating
+Thought, Action, and Observation steps. The only Action is:
+
+    calculate(expression)
+
+where expression is a valid Python arithmetic expression.
+
+Format every turn EXACTLY like this:
+Thought: &lt;your reasoning&gt;
+Action: calculate(&lt;expression&gt;)
+
+When you have the final answer:
+Thought: &lt;reasoning&gt;
+Final Answer: &lt;answer&gt;
+"""
+
+def calculate(expr):
+    try:
+        return str(eval(expr, {"__builtins__": {}}, {}))
+    except Exception as e:
+        return f"Error: {e}"
+
+ACTION_RE = re.compile(r"Action:\\s*calculate\\((.*)\\)")
+FINAL_RE  = re.compile(r"Final Answer:\\s*(.*)")
+
+def run(question, max_steps=6):
+    transcript = f"{SYSTEM}\\nQuestion: {question}\\n"
+    for step in range(max_steps):
+        resp = client.models.generate_content(
+            model="gemini-2.0-flash", contents=transcript
+        ).text.strip()
+        print(f"\\n--- Step {step+1} ---\\n{resp}")
+        transcript += resp + "\\n"
+        if (m := FINAL_RE.search(resp)):
+            return m.group(1).strip()
+        if (m := ACTION_RE.search(resp)):
+            obs = calculate(m.group(1))
+            transcript += f"Observation: {obs}\\n"
+            print(f"Observation: {obs}")
+        else:
+            return "Agent produced no parseable action. Halting."
+    return "Max steps exceeded."
+
+if __name__ == "__main__":
+    print(run("If a team scored 28, 22, 31, 19 across four "
+              "quarters, what was their average per quarter, "
+              "and how many points above 25 was their highest "
+              "quarter?"))
+</code></pre>`
+      },
+      {
+        key: 'synthesis', title: 'Synthesis', time: '5 min · 3–5 sentences',
+        body: `<blockquote>What is the smallest possible ReAct prompt, and which piece &mdash; if removed &mdash; most degrades the agent? Tie this back to your regex parser: is the prompt format a feature or a bug?</blockquote>
+          <p>Write 3&ndash;5 sentences. Saved locally as you type. Copy into <span class="kbd">synthesis/2026-05-14.md</span> and push when done.</p>
+          <textarea class="notes" id="synth-notes" placeholder="Three to five sentences. Stop when you hit five."></textarea>`
+      }
+    ]
+  },
+  { n: 2, date: '2026-05-15', theme: 'Tool use as the primitive', paperTitle: 'Anthropic: Building Effective Agents (Dec 2024)', sections: null },
+  { n: 3, date: '2026-05-16', theme: 'Native function calling', paperTitle: 'Gemini tool use docs + OpenAI function calling', sections: null },
+  { n: 4, date: '2026-05-17', theme: 'Failure modes', paperTitle: 'Why Do Multi-Agent LLM Systems Fail? (Cemri et al. 2025)', sections: null },
+  { n: 5, date: '2026-05-18', theme: 'Scratchpad memory', paperTitle: 'Generative Agents (Park et al. 2023) §3–4', sections: null },
+  { n: 6, date: '2026-05-19', theme: 'Plan-then-react', paperTitle: 'Plan-and-Solve Prompting (Wang et al. 2023)', sections: null },
+  { n: 7, date: '2026-05-20', theme: 'Weekly review (deep re-read)', paperTitle: 'ReAct re-read + Week 1 retrospective', sections: null }
+];
+
+// ============ STATE ============
+const STORAGE_KEY = 'agentic-learning-state-v1';
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+let state = loadState();
+const todayISO = new Date().toISOString().slice(0, 10);
+let currentDayIdx = 0;
+const todayIdx = DAYS.findIndex(d => d.date === todayISO);
+if (todayIdx >= 0) currentDayIdx = todayIdx;
+
+function dayKey(day) { return 'day_' + day.n; }
+function getDayState(day) {
+  if (!state[dayKey(day)]) state[dayKey(day)] = { sections: {}, subtasks: {}, notes: '', complete: false };
+  return state[dayKey(day)];
+}
+function sectionDone(day, key) { return !!getDayState(day).sections[key]; }
+
+// ============ RENDER ============
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+function renderDay() {
+  const day = DAYS[currentDayIdx];
+  const card = document.getElementById('day-card');
+
+  if (!day.sections) {
+    card.innerHTML = `<h2 class="day-title">Day ${day.n} &mdash; ${formatDate(day.date)}</h2>
+      <p class="day-theme">${day.theme}</p>
+      <div class="coach-note">Day ${day.n} content not yet released. Complete Day ${currentDayIdx} first, then ping the coach in chat to generate this day. The coach will append it to this tracker.</div>
+      <p style="color:#78716c; font-size:13px"><strong>Preview &mdash; paper:</strong> ${day.paperTitle}</p>`;
+  } else {
+    const ds = getDayState(day);
+    let html = `<h2 class="day-title">Day ${day.n} &mdash; ${formatDate(day.date)}</h2>
+      <p class="day-theme">${day.theme}</p>`;
+    for (const sec of day.sections) {
+      const done = sectionDone(day, sec.key);
+      html += `<div class="section open ${done ? 'done' : ''}" data-section="${sec.key}">
+        <div class="section-head">
+          <input type="checkbox" class="section-checkbox" ${done ? 'checked' : ''} data-section-cb="${sec.key}">
+          <span class="section-title">${sec.title}</span>
+          <span class="section-time">${sec.time}</span>
+          <span class="section-toggle">&#9662;</span>
+        </div>
+        <div class="section-body">${sec.body}</div>
+      </div>`;
+    }
+    const allDone = day.sections.every(s => sectionDone(day, s.key));
+    html += `<button class="complete-btn ${ds.complete ? 'done' : ''}" id="complete-btn" ${!allDone && !ds.complete ? 'disabled' : ''}>
+      ${ds.complete ? '✓ Day complete — click to unmark' : 'Mark day complete'}
+    </button>`;
+    card.innerHTML = html;
+    wireUpInteractions(day);
+  }
+
+  document.getElementById('prev-day').disabled = currentDayIdx === 0;
+  document.getElementById('next-day').disabled = currentDayIdx === DAYS.length - 1;
+  document.getElementById('day-count').textContent = `Day ${currentDayIdx + 1} of ${DAYS.length} in view`;
+}
+
+function wireUpInteractions(day) {
+  const card = document.getElementById('day-card');
+  const ds = getDayState(day);
+
+  card.querySelectorAll('.subtask').forEach(st => {
+    const key = st.dataset.key;
+    const cb = st.querySelector('input[type=checkbox]');
+    if (ds.subtasks[key]) { cb.checked = true; st.classList.add('done'); }
+    cb.addEventListener('change', () => {
+      ds.subtasks[key] = cb.checked;
+      st.classList.toggle('done', cb.checked);
+      saveState(state);
+    });
+  });
+
+  card.querySelectorAll('.section-head').forEach(head => {
+    head.addEventListener('click', (e) => {
+      if (e.target.matches('input[type=checkbox]')) return;
+      head.parentElement.classList.toggle('open');
+    });
+  });
+
+  card.querySelectorAll('[data-section-cb]').forEach(cb => {
+    cb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ds.sections[cb.dataset.sectionCb] = cb.checked;
+      saveState(state);
+      renderDay();
+      renderWeek();
+      updateProgress();
+    });
+  });
+
+  const notes = card.querySelector('#synth-notes');
+  if (notes) {
+    notes.value = ds.notes || '';
+    notes.addEventListener('input', () => { ds.notes = notes.value; saveState(state); });
+  }
+
+  card.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const code = btn.parentElement.querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+      }).catch(() => { btn.textContent = 'Select manually'; });
+    });
+  });
+
+  const cbtn = card.querySelector('#complete-btn');
+  if (cbtn) {
+    cbtn.addEventListener('click', () => {
+      ds.complete = !ds.complete;
+      saveState(state);
+      renderDay();
+      renderWeek();
+      updateProgress();
+    });
+  }
+}
+
+function calcStreak() {
+  let streak = 0;
+  const cutoff = todayISO;
+  for (let i = DAYS.length - 1; i >= 0; i--) {
+    if (DAYS[i].date > cutoff) continue;
+    if (state[dayKey(DAYS[i])]?.complete) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function updateProgress() {
+  const completed = DAYS.filter(d => state[dayKey(d)]?.complete).length;
+  document.getElementById('progress-fill').style.width = (completed / 90 * 100) + '%';
+  document.getElementById('progress-text').textContent = `${completed} of 90 days complete`;
+  document.getElementById('streak-text').textContent = `${calcStreak()} day streak`;
+}
+
+function renderWeek() {
+  const rows = document.getElementById('week-rows');
+  rows.innerHTML = DAYS.map((d, i) => {
+    const done = state[dayKey(d)]?.complete;
+    const isCurr = i === currentDayIdx;
+    let status = '○', cls = 'status-pending';
+    if (done) { status = '✓'; cls = 'status-done'; }
+    else if (isCurr) { status = '▸'; cls = 'status-current'; }
+    return `<tr class="${isCurr ? 'current' : ''}" data-jump="${i}">
+      <td class="status ${cls}">${status}</td>
+      <td>Day ${d.n} &middot; ${d.date.slice(5)}</td>
+      <td>${d.theme}</td>
+      <td style="color:#57534e">${d.paperTitle}</td>
+    </tr>`;
+  }).join('');
+  rows.querySelectorAll('tr').forEach(tr => {
+    tr.addEventListener('click', () => {
+      currentDayIdx = +tr.dataset.jump;
+      renderDay();
+      renderWeek();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+document.getElementById('prev-day').addEventListener('click', () => {
+  if (currentDayIdx > 0) { currentDayIdx--; renderDay(); renderWeek(); updateProgress(); }
+});
+document.getElementById('next-day').addEventListener('click', () => {
+  if (currentDayIdx < DAYS.length - 1) { currentDayIdx++; renderDay(); renderWeek(); updateProgress(); }
+});
+document.getElementById('today-btn').addEventListener('click', () => {
+  const idx = DAYS.findIndex(d => d.date === todayISO);
+  if (idx >= 0) { currentDayIdx = idx; renderDay(); renderWeek(); updateProgress(); }
+});
+document.getElementById('reset-link').addEventListener('click', () => {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = {};
+    renderDay(); renderWeek(); updateProgress();
+  }
+});
+
+renderDay();
+renderWeek();
+updateProgress();
+</script>
+</body>
+</html>
