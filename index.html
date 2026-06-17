@@ -256,12 +256,166 @@ if __name__ == "__main__":
       }
     ]
   },
-  { n: 2, date: '2026-05-15', theme: 'Tool use as the primitive', paperTitle: 'Anthropic: Building Effective Agents (Dec 2024)', sections: null },
-  { n: 3, date: '2026-05-16', theme: 'Native function calling', paperTitle: 'Gemini tool use docs + OpenAI function calling', sections: null },
-  { n: 4, date: '2026-05-17', theme: 'Failure modes', paperTitle: 'Why Do Multi-Agent LLM Systems Fail? (Cemri et al. 2025)', sections: null },
-  { n: 5, date: '2026-05-18', theme: 'Scratchpad memory', paperTitle: 'Generative Agents (Park et al. 2023) §3–4', sections: null },
-  { n: 6, date: '2026-05-19', theme: 'Plan-then-react', paperTitle: 'Plan-and-Solve Prompting (Wang et al. 2023)', sections: null },
-  { n: 7, date: '2026-05-20', theme: 'Weekly review (deep re-read)', paperTitle: 'ReAct re-read + Week 1 retrospective', sections: null }
+  {
+    n: 2, date: '2026-05-18', theme: 'Tool use as the primitive. Workflow vs. agent.',
+    paperTitle: 'Anthropic: Building effective agents (Schluntz & Zhang, Dec 2024)',
+    sections: [
+      {
+        key: 'paper', title: 'Paper of the Day', time: '10–15 min',
+        body: `<p><strong>Building effective agents</strong>
+          <span class="confidence-tag verified">verified</span><br>
+          Erik Schluntz, Barry Zhang &middot; Anthropic Engineering &middot; Dec 19, 2024<br>
+          <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">anthropic.com/engineering/building-effective-agents</a></p>
+          <p><strong>Why Day 2:</strong> the canonical taxonomy. Yesterday you built a ReAct loop. Today you learn what that loop is &mdash; workflow? agent? &mdash; and the other patterns that exist. This is the vocabulary you will use for the rest of the program.</p>
+          <p><strong>Focus areas:</strong></p>
+          <div class="subtask" data-key="p1"><input type="checkbox" id="p1"><label for="p1">"What are agents?" &mdash; pin down the workflow vs. agent distinction. One sentence each, in your own words.</label></div>
+          <div class="subtask" data-key="p2"><input type="checkbox" id="p2"><label for="p2">"Building block: The augmented LLM" &mdash; LLM + retrieval + tools + memory. The atom of every agentic system.</label></div>
+          <div class="subtask" data-key="p3"><input type="checkbox" id="p3"><label for="p3">Skim the five workflow patterns: prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer. Don&rsquo;t memorize. Notice the shapes.</label></div>
+          <div class="subtask" data-key="p4"><input type="checkbox" id="p4"><label for="p4"><strong>Read Appendix 2 carefully</strong> &mdash; "Prompt Engineering your Tools". This maps directly to your build today.</label></div>
+          <div class="subtask" data-key="p5"><input type="checkbox" id="p5"><label for="p5">Skip on first pass: Appendix 1 (customer support, coding agents).</label></div>
+          <blockquote>Is your Day 1 ReAct agent a "workflow" or an "agent" per Anthropic&rsquo;s definition? Defend the answer.</blockquote>`
+      },
+      {
+        key: 'basketball', title: 'Learn to Code with Basketball', time: '15–20 min',
+        body: `<p>Curriculum: Nathan Braun, <em>Python and Basketball</em>. <span class="confidence-tag verified">verified</span> Continuing in <span class="kbd">02_python.py</span> from where Day 1 left off (variables, types, string methods).</p>
+          <p><strong>Today: bools, if/elif, lists, dicts.</strong> Lines ~61&ndash;130 of <span class="kbd">02_python.py</span>.</p>
+          <div class="subtask" data-key="b1"><input type="checkbox" id="b1"><label for="b1">Open <span class="kbd">02_python.py</span> and work through the <strong>"bools"</strong> section (lines ~61&ndash;83): comparison operators, <span class="kbd">and</span>/<span class="kbd">or</span>/<span class="kbd">not</span>. Type each line yourself in a REPL — don&rsquo;t just read.</label></div>
+          <div class="subtask" data-key="b2"><input type="checkbox" id="b2"><label for="b2"><strong>"if statements"</strong> section (lines ~84&ndash;95): <span class="kbd">if</span>/<span class="kbd">elif</span>/<span class="kbd">else</span>.</label></div>
+          <div class="subtask" data-key="b3"><input type="checkbox" id="b3"><label for="b3"><strong>"container types"</strong> section (lines ~96&ndash;126): lists, indexing/slicing, dicts, unpacking.</label></div>
+          <div class="subtask" data-key="b4"><input type="checkbox" id="b4"><label for="b4">Create <span class="kbd">basketball/day_02.py</span> and do this exercise from scratch (no peeking):</label></div>
+          <pre><button class="copy-btn">Copy</button><code># basketball/day_02.py
+# Practice: bools, if, lists, dicts — all together
+team_pts = 118
+opp_pts  = 112
+won = team_pts &gt; opp_pts
+margin = team_pts - opp_pts
+
+if won and margin &gt;= 10:
+    verdict = "comfortable win"
+elif won:
+    verdict = "close win"
+elif margin == 0:
+    verdict = "tied — overtime"
+else:
+    verdict = "loss"
+
+print(f"Result: {verdict} ({team_pts}-{opp_pts})")
+
+# Bonus: a roster dict + lookup
+starters = {
+    "PG": "Steph Curry", "SG": "Klay Thompson",
+    "SF": "Andrew Wiggins", "PF": "Draymond Green", "C": "Kevon Looney"
+}
+print(f"Tonight's PG: {starters['PG']}")
+print(f"Frontcourt: {[starters[p] for p in ['SF', 'PF', 'C']]}")</code></pre>
+          <p style="color:#78716c; font-size:13px">Skip the loops/comprehensions/functions sections for now &mdash; those are Days 3 and 4.</p>`
+      },
+      {
+        key: 'build', title: 'Agent Build Session', time: '20–25 min',
+        body: `<p><strong>Project:</strong> <span class="kbd">day_02_react_two_tools</span> &mdash; extend yesterday&rsquo;s ReAct agent with a second tool: Wikipedia search.</p>
+          <p><strong>Thematic link:</strong> Anthropic&rsquo;s Appendix 2 argues tool design matters more than the rest of the prompt. You&rsquo;ll feel it today &mdash; the second tool forces you to confront namespace, parsing ambiguity, and tool documentation.</p>
+          <div class="subtask" data-key="s1"><input type="checkbox" id="s1"><label for="s1">Install: <span class="kbd">uv add requests</span> (you already have google-genai, python-dotenv).</label></div>
+          <div class="subtask" data-key="s2"><input type="checkbox" id="s2"><label for="s2">Copy <span class="kbd">builds/day_01_react_minimal/agent.py</span> &rarr; <span class="kbd">builds/day_02_react_two_tools/agent.py</span>.</label></div>
+          <div class="subtask" data-key="s3"><input type="checkbox" id="s3"><label for="s3">Add <span class="kbd">wiki_search</span>. Update SYSTEM to advertise both tools. Add a second regex.</label></div>
+          <div class="subtask" data-key="s4"><input type="checkbox" id="s4"><label for="s4">Run with a question that needs BOTH: <em>"What year did Michael Jordan win his first NBA championship, and how many years ago was that from 2024?"</em></label></div>
+          <div class="subtask" data-key="s5"><input type="checkbox" id="s5"><label for="s5">Watch which tool the agent picks first. Was it the right call?</label></div>
+          <div class="subtask" data-key="s6"><input type="checkbox" id="s6"><label for="s6"><strong>Vibe-coding check:</strong> explain out loud why the parser tries <span class="kbd">CALC_RE</span> first and what happens if both regexes match in one response.</label></div>
+          <div class="subtask" data-key="s7"><input type="checkbox" id="s7"><label for="s7">Commit and push: <span class="kbd">git commit -m "Day 2: ReAct + Wikipedia tool"</span></label></div>
+          <pre><button class="copy-btn">Copy</button><code>"""Day 2: ReAct with two tools — calculator + Wikipedia."""
+import os, re, requests, urllib.parse
+from google import genai
+from dotenv import load_dotenv
+
+load_dotenv()
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+SYSTEM = """You are a ReAct agent. You alternate Thought, Action,
+and Observation. You have TWO tools:
+
+    calculate(expression)
+        — evaluate a Python arithmetic expression.
+
+    wiki_search(query)
+        — return a one-paragraph Wikipedia summary of the best
+          match for query. Use for facts, dates, names, places.
+
+Format every turn EXACTLY as:
+Thought: &lt;reasoning&gt;
+Action: &lt;tool&gt;(&lt;args&gt;)
+
+When done:
+Thought: &lt;reasoning&gt;
+Final Answer: &lt;answer&gt;
+"""
+
+def calculate(expr):
+    try:
+        return str(eval(expr, {"__builtins__": {}}, {}))
+    except Exception as e:
+        return f"Error: {e}"
+
+def wiki_search(query):
+    api = "https://en.wikipedia.org/w/api.php"
+    r = requests.get(api, params={
+        "action": "query", "list": "search",
+        "srsearch": query, "format": "json", "srlimit": 1
+    }, timeout=10).json()
+    hits = r.get("query", {}).get("search", [])
+    if not hits:
+        return f"No Wikipedia article found for: {query}"
+    title = hits[0]["title"]
+    url = (f"https://en.wikipedia.org/api/rest_v1/page/summary/"
+           f"{urllib.parse.quote(title)}")
+    s = requests.get(url, timeout=10).json()
+    return f"{s.get('title', title)}: {s.get('extract', '(no extract)')}"
+
+CALC_RE  = re.compile(r"Action:\\s*calculate\\((.*)\\)")
+WIKI_RE  = re.compile(r"Action:\\s*wiki_search\\((.*)\\)")
+FINAL_RE = re.compile(r"Final Answer:\\s*(.*)")
+
+def run(question, max_steps=8):
+    transcript = f"{SYSTEM}\\nQuestion: {question}\\n"
+    for step in range(max_steps):
+        resp = client.models.generate_content(
+            model="gemini-2.0-flash", contents=transcript
+        ).text.strip()
+        print(f"\\n--- Step {step+1} ---\\n{resp}")
+        transcript += resp + "\\n"
+
+        if (m := FINAL_RE.search(resp)):
+            return m.group(1).strip()
+        if (m := CALC_RE.search(resp)):
+            obs = calculate(m.group(1))
+        elif (m := WIKI_RE.search(resp)):
+            q = m.group(1).strip().strip('"').strip("'")
+            obs = wiki_search(q)
+        else:
+            return "Agent produced no parseable action. Halting."
+
+        transcript += f"Observation: {obs}\\n"
+        snippet = obs[:200] + ("..." if len(obs) &gt; 200 else "")
+        print(f"Observation: {snippet}")
+    return "Max steps exceeded."
+
+if __name__ == "__main__":
+    q = ("What year did Michael Jordan win his first NBA "
+         "championship, and how many years ago was that from 2024?")
+    print("\\n=== FINAL ===\\n", run(q))
+</code></pre>`
+      },
+      {
+        key: 'synthesis', title: 'Synthesis', time: '5 min · 3–5 sentences',
+        body: `<blockquote>Is your Day 2 agent a "workflow" or an "agent" per Anthropic&rsquo;s taxonomy? Use their exact definition. Then: which of Appendix 2&rsquo;s tool-design rules did your <span class="kbd">wiki_search</span> violate, and what would you change?</blockquote>
+          <p>Write 3&ndash;5 sentences. Copy to <span class="kbd">synthesis/2026-05-18.md</span>, commit, push.</p>
+          <textarea class="notes" id="synth-notes" placeholder="Three to five sentences. Stop when you hit five."></textarea>`
+      }
+    ]
+  },
+  { n: 3, date: '2026-05-19', theme: 'Native function calling', paperTitle: 'Gemini tool use docs + OpenAI function calling', sections: null },
+  { n: 4, date: '2026-05-20', theme: 'Failure modes', paperTitle: 'Why Do Multi-Agent LLM Systems Fail? (Cemri et al. 2025)', sections: null },
+  { n: 5, date: '2026-05-21', theme: 'Scratchpad memory', paperTitle: 'Generative Agents (Park et al. 2023) §3–4', sections: null },
+  { n: 6, date: '2026-05-22', theme: 'Plan-then-react', paperTitle: 'Plan-and-Solve Prompting (Wang et al. 2023)', sections: null },
+  { n: 7, date: '2026-05-23', theme: 'Weekly review (deep re-read)', paperTitle: 'ReAct re-read + Week 1 retrospective', sections: null }
 ];
 
 // ============ STATE ============
